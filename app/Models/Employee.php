@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Translatable\HasTranslations;
 
 
@@ -15,6 +16,17 @@ class Employee extends Model
     public $translatable = ['name'];
     protected $table = 'employees';
     protected $guarded = [];
+
+    protected static function booted()
+    {
+        static::saved(fn ($employee) => Employee::clearEmployeeCache());
+        static::deleted(fn ($employee) => Employee::clearEmployeeCache());
+    }
+
+    protected static function clearEmployeeCache()
+    {
+        Cache::flush();
+    }
 
     public function attachments(){
         return $this->morphMany(Attachment::class, 'attachable');

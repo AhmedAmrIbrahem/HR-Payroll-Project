@@ -11,6 +11,7 @@ use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Workplace;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -19,9 +20,11 @@ use Illuminate\Support\Str;
 class EmployeeService
 {
 
-    public function getAll()
+    public function getAll($request)
     {
-        return Employee::latest()->paginate(10);
+        $key = 'employees_page_' . $request->get('page', 1);
+
+        return Cache::remember($key, now()->addMinutes(5), fn() => Employee::latest()->paginate(10));
     }
 
     public function create()

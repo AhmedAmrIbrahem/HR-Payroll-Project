@@ -7,6 +7,7 @@ use App\Http\Requests\EmployeeStoreRequest;
 use App\Http\Requests\UpdateEmployeeRequest;
 use App\Models\Employee;
 use App\Services\dashboard\Employee\EmployeeService;
+use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
@@ -17,9 +18,9 @@ class EmployeeController extends Controller
     {
         $this->employeeService = $employeeService;
     }
-    public function index()
+    public function index(Request $request)
     {
-        $Employees = $this->employeeService->getAll();
+        $Employees = $this->employeeService->getAll($request);
         return view('dashboard.Employees.index', compact('Employees'));
     }
 

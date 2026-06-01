@@ -4,6 +4,7 @@ namespace App\Services\dashboard\Employee;
 
 use App\Models\Employee;
 use App\Models\Payroll;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -28,7 +29,11 @@ class PayrollService
             $query->where('year', $request->input('year'));
         }
 
-        $payrolls = $query->paginate(10);
+        $key = 'payrolls_' . $request->input('month') . '_' . $request->input('year') . '_' . $request->input('employee_name') . '_page_' . $request->input('page', 1);
+
+        $payrolls = Cache::remember($key, now()->addMinutes(10), function() use ($query) {
+            return $query->paginate(10);
+        });
 
         return $payrolls;
     }
